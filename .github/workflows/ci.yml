@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install API dependencies
+        run: pip install -r apps/api/requirements.txt
+      - name: API lint placeholder
+        run: |
+          echo "API lint placeholder (Phase 1)"
+          python -m py_compile apps/api/app/main.py
+      - name: Run API tests
+        run: pytest -q apps/api/tests
+
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install web deps
+        run: |
+          cd apps/web
+          npm install
+      - name: Web lint
+        run: |
+          cd apps/web
+          npm run lint
+      - name: Build web
+        run: |
+          cd apps/web
+          npm run build
+
+  docker-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose
+        run: docker compose config

@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0b1220;
+  --card: #111a2f;
+  --muted: #97a3be;
+  --text: #f4f7ff;
+  --primary: #37c6ff;
+  --accent: #4ee7a8;
+}
+
+html,
+body {
+  background: radial-gradient(circle at top, #152541, var(--bg));
+  color: var(--text);
+}
