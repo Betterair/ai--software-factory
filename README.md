@@ -1,44 +1,28 @@
-# ai-software-factory (Phase 1)
+# ai-software-factory
 
-Production-style monorepo foundation for internal systems, CRM/SRM, pipelines, scheduling, AI agents, and dashboards.
+Production-style monorepo for internal systems, CRM/SRM, pipelines, scheduling, AI agents, and dashboards.
 
 ## Stack
 - Frontend: Next.js (TypeScript)
-- Backend: FastAPI
+- Backend: FastAPI + SQLAlchemy + Alembic
 - Database: PostgreSQL
 - Reverse Proxy: Nginx
 - Runtime: Docker Compose
 - CI/CD: GitHub Actions
-- Orchestrator: role files + playbooks
 
-## Repository Layout
-- `apps/web` - Next.js dashboard shell + placeholders
-- `apps/api` - FastAPI API base + auth-ready structure
-- `infra/nginx` - Nginx reverse proxy config
-- `infra/docker` - container infra placeholders
-- `orchestrator` - role instructions and playbooks
-- `scripts` - bootstrap/deploy/health checks
-
-## Phase 1 Implemented
-- Full monorepo scaffold
-- Working Next.js app with:
-  - `/` home shell
-  - `/dashboard` dashboard shell
-  - `/login` login placeholder
-  - `/settings` settings placeholder
-- Working FastAPI app with:
-  - `GET /api/health`
-  - `GET /api/ready`
-  - `GET /api/version`
-- PostgreSQL in compose
-- Nginx routes:
-  - `/` -> web
-  - `/api/*` -> api
-- Dockerfiles for `web` and `api`
-- Local + production compose files
-- CI workflow scaffold
-- VPS bootstrap/deploy/health scripts
-- Orchestrator role docs + feature delivery playbook
+## Phase 1 + Phase 2 Implemented
+- Phase 1 scaffold with web/api/db/nginx
+- Phase 2 CRM + Pipeline domains:
+  - Customers
+  - Leads
+  - Pipeline (stages/entries/events)
+- Backend endpoints under `/api`
+- Frontend pages:
+  - `/dashboard`
+  - `/leads`
+  - `/pipeline`
+  - `/login` (placeholder)
+  - `/settings` (placeholder)
 
 ## Local Startup
 ```bash
@@ -48,41 +32,55 @@ docker compose up -d --build
 ```
 
 ## Local URLs
-- Web direct: `http://localhost:3000`
+- Web: `http://localhost:3000`
+- API via gateway: `http://localhost/api/health`
 - API direct: `http://localhost:8000/api/health`
-- Gateway (Nginx):
-  - `http://localhost/`
-  - `http://localhost/api/health`
-  - `http://localhost/api/ready`
-  - `http://localhost/api/version`
 
-## Useful Commands
+## API Endpoints (Phase 2)
+- `GET /api/customers`
+- `GET /api/customers/{id}`
+- `POST /api/customers`
+- `PATCH /api/customers/{id}`
+
+- `GET /api/leads`
+- `GET /api/leads/{id}`
+- `POST /api/leads`
+- `PATCH /api/leads/{id}`
+
+- `GET /api/pipeline/stages`
+- `GET /api/pipeline/board`
+- `POST /api/pipeline/move`
+
+## Alembic Migration Flow
 ```bash
-docker compose ps
-docker compose logs -f --tail=200
+# run migrations
+docker compose run --rm api alembic -c alembic.ini upgrade head
+
+# create a new migration later
+docker compose run --rm api alembic -c alembic.ini revision -m "describe change"
+
+# apply migration
+docker compose run --rm api alembic -c alembic.ini upgrade head
+```
+
+## Seed Default Pipeline Stages (idempotent)
+```bash
+docker compose run --rm api python scripts/seed_pipeline_stages.py
+```
+
+## Test
+```bash
+docker compose run --rm api python -m pytest -q tests
+```
+
+## Health Check
+```bash
 ./scripts/health_check.sh
 ```
 
-## Production Startup (VPS)
-```bash
-cp .env.example .env
-# fill secure values
-
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-```
-
-## CI/CD
-- `.github/workflows/ci.yml`
-  - API lint placeholder + tests
-  - web lint + build
-  - docker compose config validation
-- `.github/workflows/deploy.yml`
-  - deploy scaffold using VPS SSH secrets
-
-## Phase 2 (Next)
-- Real auth (JWT + RBAC)
-- CRM entities (customers, leads)
-- Pipeline stages/events
-- Appointment workflow base
-- Messaging provider abstraction
-- Dashboard real data wiring
+## Notes for Phase 3
+- Real auth + RBAC dependency injection
+- Estimate and Job domains
+- Scheduling/dispatch workflows
+- Messaging integrations
+- Dashboard KPI widgets from live data
